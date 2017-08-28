@@ -1,11 +1,11 @@
 # Element
 ## Table of contents
-* [`onRender`](#onRender)
-* [`onLoop`](#onLoop)
-* [`onEvent`](#onEvent)
-* [`getName`](#getName)
-* [`getRenderBox`](#getRenderBox)
-* [`getCollisionBox`](#getCollisionBox)
+* [`onRender`](#onrender)
+* [`onLoop`](#onloop)
+* [`onEvent`](#onevent)
+* [`getName`](#getname)
+* [`getRenderBox`](#getrenderbox)
+* [`getCollisionBox`](#getcollisionbox)
 
 ## onRender
 
