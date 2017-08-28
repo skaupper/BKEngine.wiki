@@ -19,7 +19,7 @@ The default implementation returns `false`.
 
     std::string Animation::getName()
 
-`getName` returns the name of the animation, as set when creating the Animation using `AnimationBuilder::setName`. An animation's name serves as a unique identifier, suitable for distinguishing between animations in the scope of the `Game` this animation is associated with.
+`getName` returns the name of the animation, as set when creating the Animation using `AnimationBuilder::setName`. An animation's name serves as a unique identifier, suitable for distinguishing between animations in the scope of the `Element` this animation is associated with.
 
 ## getFramesPerTexture
 
