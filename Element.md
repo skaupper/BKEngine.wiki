@@ -34,3 +34,15 @@ The default implementation returns `false`.
     std::string Element::getName()
 
 `getName` returns the name of this element, as set when creating the element using `ElementBuilder::setName`. An element's name serves as a unique identifier, suitable for distinguishing between elements in the scope of the scene this element is associated with.
+
+## getRenderBox
+
+    RelRect getRenderBox() const
+
+`getRenderBox` returns the render box of this element, as set when creating the element using `ElementBuilder::setRenderBox`. Refer to the `ElementBuilder` documentation for details on what this property does.
+
+## getCollisionBox
+
+    RelRect getCollisionBox() const
+
+`getCollisionBox` returns the collision hitbox of this element, as set when creating the element using `ElementBuilder::setCollisionBox`. Refer to the `ElementBuilder` documentation for details on what this property does.
