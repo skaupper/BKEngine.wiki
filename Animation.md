@@ -1,9 +1,9 @@
 # Animation
 
 ## Table of contents
-* [`onRender`](#onRender)
-* [`getName`](#getName)
-* [`getFramesPerTexture`](#getFramesPerTexture)
+* [`onRender`](#onrender)
+* [`getName`](#getname)
+* [`getFramesPerTexture`](#getframespertexture)
 
 ## onRender
 
