@@ -29,7 +29,7 @@ The default implementation returns `false`.
 
 `onEvent` gets called whenever an event gets triggered. At the moment all events are global, which means that every element receives every event. Like [`onRender`](#onRender) and [`onLoop`](#onLoop) you can choose to return `false` from this method, which will inhibit the propagation of this particular event to the element's children.
 
-* [`getName`](#getName)
+## getName
 
     std::string Element::getName()
 
