@@ -1,0 +1,70 @@
+@startuml;
+
+class Game {
+    + void run()
+    + void stop()
+    + bool isRunning()
+    ..
+    # {abstract} bool onRender()
+    # {abstract} bool onLoop()
+    # {abstract} bool onEvent(const Event &)
+    ..
+    # void setIconFile(const std::string &)
+    # void setWindowSize(Size)
+    # void setWindowTitle(const std::string &)
+}
+
+class Scene {
+    # {abstract} bool onRender()
+    # {abstract} bool onLoop()
+    # {abstract} bool onEvent(const Event &)
+    ..
+    # std::string getName() const
+    __
+    # std::string name
+}
+
+class Element {
+    # {abstract} bool onRender()
+    # {abstract} bool onLoop()
+    # {abstract} bool onEvent(const Event &)
+    ..
+    # std::string getName() const
+    # RelRect getRenderBox() const
+    # RelRect getCollisionBox() const
+    __
+    # std::string name
+    # RelRect renderBox
+    # RelRect collisionBox
+}
+
+class Animation {
+    # {abstract} bool onRender()
+    ..
+    # std::string getName() const
+    # uint32_t getFramesPerTexture() const
+    __
+    # std::string name
+    # uint32_t framesPerTexture
+}
+
+class Texture {
+    # {abstract} bool onRender()
+    ..
+    # std::string getName() const
+    __
+    # std::string name
+    # RelRect size
+    # Point position
+    # double angle
+    # bool flipHorizontally
+    # bool flipVertically
+}
+
+Game --> Scene
+Scene --> Element
+Element --> Element
+Element --> Animation
+Animation --> Texture
+
+@enduml
