@@ -1,68 +1,84 @@
-@startuml;
+@startuml
 
 class Game {
-    + void run()
-    + void stop()
-    + bool isRunning()
+    + run() : void
+    + stop() : void
+    + isRunning() : bool
     ..
-    # {abstract} bool onRender()
-    # {abstract} bool onLoop()
-    # {abstract} bool onEvent(const Event &)
+    # onRender() : bool {abstract}
+    # onLoop() : bool {abstract}
+    # onEvent(const Event &) : bool {abstract}
     ..
-    # void setIconFile(const std::string &)
-    # void setWindowSize(Size)
-    # void setWindowTitle(const std::string &)
+    # setIconFile(const std::string &) : void
+    # setWindowSize(Size) : void
+    # setWindowTitle(const std::string &) : void
+	..
+	- _onRender() : void
+	- _onLoop() : void
+	- _onEvent(const Event &) : void
+	__
+	- interfaceContainer : InterfaceContainer
+	- running : bool
+	- timer : Timer
+	- currentScene : std::shared_ptr<Scene>
 }
 
 class Scene {
-    # {abstract} bool onRender()
-    # {abstract} bool onLoop()
-    # {abstract} bool onEvent(const Event &)
-    ..
-    # std::string getName() const
+    # onRender() : bool {abstract}
+    # onLoop() : bool {abstract}
+    # onEvent(const Event &) : bool {abstract}
+	..
+	# onAdd(const std::shared_ptr<HierarchalObject> &) : bool
+	# onRemove(const std::shared_ptr<HierarchalObject> &) : bool
+	..
+	# getAllElementsOnCollisionLayer(uint32_t) : std::vector<std::shared_ptr<Element>>
+	..
+	- _onRender() : void
+	- _onLoop() : void
+	- _onEvent(const Event &) : void
     __
-    # std::string name
+	- collisionLayers : std::map<uint32_t, std::vector<std::shared_ptr<Element>>>
 }
 
 class Element {
-    # {abstract} bool onRender()
-    # {abstract} bool onLoop()
-    # {abstract} bool onEvent(const Event &)
+    # onRender() : bool {abstract}
+    # onLoop() : bool {abstract}
+    # onEvent(const Event &) : bool {abstract}
     ..
-    # std::string getName() const
-    # RelRect getRenderBox() const
-    # RelRect getCollisionBox() const
+    # getRenderBox() : RelRect
+    # getCollisionBox() : RelRect
+	# getSiblingsOnCollisionLayer() : std::vector<std::shared_ptr<Element>>
     __
-    # std::string name
-    # RelRect renderBox
-    # RelRect collisionBox
+    # renderBox : RelRect
+    # collisionBox : RelRect
+	..
+	- collisionLayer : uint32_t
+	- currentAnimation : std::shared_ptr<Animation>
 }
 
 class Animation {
-    # {abstract} bool onRender()
+    # onRender() : bool {abstract}
     ..
-    # std::string getName() const
-    # uint32_t getFramesPerTexture() const
+    # getFramesPerTexture() : uint32_t
+	# setFramesPerTexture(uint32_t) : void
     __
-    # std::string name
-    # uint32_t framesPerTexture
+	- frameCounter : uint32_t
+    - framesPerTexture : uint32_t 
+	- currentTextureIndex : uint32_t
 }
 
 class Texture {
-    # {abstract} bool onRender()
-    ..
-    # std::string getName() const
+    # onRender() : bool {abstract}
     __
-    # std::string name
-    # RelRect size
-    # Point position
-    # double angle
-    # bool flipHorizontally
-    # bool flipVertically
+    # size : RelRect 
+    # position : Point
+    # angle : double
+    # flipHorizontally : bool
+    # flipVertically : bool
 }
 
 Game --> Scene
-Scene --> Element
+Scene --> Element 
 Element --> Element
 Element --> Animation
 Animation --> Texture
