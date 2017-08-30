@@ -101,8 +101,8 @@ together {
         - currentTextureIndex : uint32_t
     }
 
-    class Texture {
-        # onRender() : bool {abstract}
+    abstract class Texture {
+        # onRender() : void {abstract}
         __
         # size : RelRect
         # position : Point
@@ -112,6 +112,24 @@ together {
     }
 }
 
+together {
+    abstract class ImageTexture {
+        # onRender() : void {abstract}
+        __
+        - clip : AbsRect
+    }
+
+    abstract class TextTexture {
+        # onRender() : void {abstract}
+        __
+        - fontName : std::string
+        - quality : TextQuality
+    }
+}
+
+
+ImageTexture --|> Texture
+TextTexture --|> Texture
 
 HierarchalObject --|> NameableObject
 Game --|> HierarchalObject
