@@ -8,3 +8,8 @@ Documentation is available for the following classes:
 * [[Scene]]
 * [[TextTexture]]
 * [[Texture]]
+
+
+The hierarchy of the core objects look like the following:
+
+![Core hierarchy](http://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.com/wiki/skaupper/BKEngine/graphs/hierarchy.wsd)
