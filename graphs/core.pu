@@ -82,6 +82,10 @@ together {
         # getRenderBox() : RelRect
         # getCollisionBox() : RelRect
         # getSiblingsOnCollisionLayer() : std::vector<std::shared_ptr<Element>>
+        ..
+        - _onRender() : void
+        - _onLoop() : void
+        - _onEvent(const Event &) : void
         __
         # renderBox : RelRect
         # collisionBox : RelRect
@@ -95,6 +99,8 @@ together {
         ..
         # getFramesPerTexture() : uint32_t
         # setFramesPerTexture(uint32_t) : void
+        ..
+        - _onRender() : void
         __
         - frameCounter : uint32_t
         - framesPerTexture : uint32_t
