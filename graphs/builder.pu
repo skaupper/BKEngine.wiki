@@ -1,0 +1,133 @@
+@startuml
+
+abstract class NameableObjectBuilder {
+    + createBuilder() : NameableObjectBuilder {static}
+    ..
+    + setName(const std::string &) : NameableObjectBuilder
+    ..
+    + build() : std::shared_ptr<NameableObject>
+    __
+    - name : std::string
+}
+
+abstract class HierarchalObjectBuilder {
+    + createBuilder() : HierarchalObjectBuilder {static}
+    ..
+    + setParent(const std::shared_ptr<HierarchalObject> &) : HierarchalObjectBuilder
+    + setChildren(const std::vector<std::shared_ptr<HierarchalObject>> &)
+    ..
+    + build() : std::shared_ptr<HierarchalObject>
+    __
+    - parent : std::shared_ptr<HierarchalObject>
+    - children : std::vector<std::shared_ptr<HierarchalObject>>
+}
+
+together {
+    class GameBuilder {
+        + createBuilder() : GameBuilder {static}
+        ..
+        + setWindowSize(const Size &) : GameBuilder &
+        + setWindowTitle(const std::string &) : GameBuilder &
+        + setIconFile(const std::string &) : GameBuilder &
+        \t
+        + setEventInterface() : GameBuilder &
+        + setFontInterface() : GameBuilder &
+        + setGraphicsInterface() : GameBuilder &
+        + setImageInterface() : GameBuilder &
+        + setSettingsInterface() : GameBuilder &
+        ..
+        + build() : std::shared_ptr<Game>
+        __
+        - interfaceContainer : InterfaceContainer
+        - windowSize : Size;
+        - windowTitle : std::string
+        - iconFile : std::string
+    }
+
+    class SceneBuilder {
+        + createBuilder() : SceneBuilder {static}
+        ..
+        + build() : std::shared_ptr<Scene>
+    }
+
+    class ElementBuilder {
+        + createBuilder() : ElementBuilder {static}
+        ..
+        + setRenderBox(const RelRect &) : ElementBuilder &
+        + setCollisionBox(const RelRect &) : ElementBuilder &
+        + setCollisionLayer(uint32_t) : ElementBuilder &
+        ..
+        + build() : std::shared_ptr<Element>
+        __
+        - renderBox : Rect
+        - collisionBox : Rect
+        - collisionLayer : uint32_t
+    }
+
+    class AnimationBuilder {
+        + createBuilder() : AnimationBuilder {static}
+        ..
+        + setFramesPerTexture(uint32_t) : AnimationBuilder &
+        ..
+        + build() : std::shared_ptr<Animation>
+        __
+        - framesPerTexture : uint32_t
+    }
+
+    abstract class TextureBuilder {
+        + setTexturePosition(const Point &) : TextureBuilder &
+        + setTextureSize(const RelRect &) : TextureBuilder &
+        + setRotation(double) : TextureBuilder &
+        + setFlip(bool horizontal, bool vertical) : TextureBuilder &
+        ..
+        + build() : std::shared_ptr<Texture>
+        __
+        - position : Point
+        - textureSize : Rect
+        - angleRadians : double
+        - flipHorizontally : bool
+        - flipVertically : bool
+    }
+}
+
+together {
+    class ImageTextureBuilder {
+        + createBuilder() : ImageTextureBuilder {static}
+        ..
+        + setFilePath(const std::string &) : ImageTextureBuilder &
+        + setClip(const AbsRect &) : ImageTextureBuilder &
+        ..
+        + build() : std::shared_ptr<Texture>
+        __
+        - filePath : std::string
+        - clipRect : Rect
+    }
+
+    class TextTextureBuilder {
+        + createBuilder() : TextTextureBuilder {static}
+        ..
+        + setText(const std::string &) : TextTextureBuilder &
+        + setFontName(const std::string &) : TextTextureBuilder &
+        + setFontSize(double) : TextTextureBuilder &
+        + setTextQuality(TextQuality) : TextTextureBuilder &
+        ..
+        + build() : std::shared_ptr<Texture>
+        __
+        - text : std::string
+        - fontName : std::string
+        - fontSize : double
+        - quality : TextQuality
+    }
+}
+
+
+HierarchalObjectBuilder --|> NameableObjectBuilder
+GameBuilder --|> HierarchalObjectBuilder
+SceneBuilder --|> HierarchalObjectBuilder
+ElementBuilder --|> HierarchalObjectBuilder
+AnimationBuilder --|> HierarchalObjectBuilder
+TextureBuilder --|> NameableObjectBuilder
+ImageTextureBuilder --|> TextureBuilder
+TextTextureBuilder --|> TextureBuilder
+
+@enduml
