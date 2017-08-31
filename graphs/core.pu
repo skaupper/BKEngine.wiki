@@ -8,36 +8,57 @@ together {
         - name : std::string
     }
 
-    abstract class HierarchalObject {
-        + addChild(const std::shared_ptr<HierarchalObject> &) : void
-        + removeChild(const std::string &) : std::shared_ptr<HierarchalObject>
+    abstract class HierarchicalObject {
+        + addChild(const std::shared_ptr<HierarchicalObject> &) : void
+        + removeChild(const std::string &) : std::shared_ptr<HierarchicalObject>
         + hasChild(const std::string &) : bool
         \t
-        + getChildByIndex(uint32_t) : std::shared_ptr<HierarchalObject>
+        + getChildByIndex(uint32_t) : std::shared_ptr<HierarchicalObject>
         + getChildNameByIndex(uint32_t) : std::string
-        + removeChildByIndex(uint32_t) : std::shared_ptr<HierarchalObject>
+        + removeChildByIndex(uint32_t) : std::shared_ptr<HierarchicalObject>
         + getChildrenCount() : uint32_t
         \t
         + getAllChildrenNames() : std::vector<std::string>
-        + addAllChildren(const std::vector<std::shared_ptr<HierarchalObject>> &) : void
-        + removeAllChildren() : std::vector<std::shared_ptr<HierarchalObject>>
+        + addAllChildren(const std::vector<std::shared_ptr<HierarchicalObject>> &) : void
+        + removeAllChildren() : std::vector<std::shared_ptr<HierarchicalObject>>
         ..
-        # getParent() : std::shared_ptr<HierarchalObject>
-        # setParent(const std::weak_ptr<HierarchalObject> &)
+        # getParent() : std::shared_ptr<HierarchicalObject>
+        # setParent(const std::weak_ptr<HierarchicalObject> &)
         ..
-        # onAdd(const std::shared_ptr<HierarchalObject> &) : bool {abstract}
-        # onRemove(const std::shared_ptr<HierarchalObject> &) : bool {abstract}
+        # onAdd(const std::shared_ptr<HierarchicalObject> &) : bool {abstract}
+        # onRemove(const std::shared_ptr<HierarchicalObject> &) : bool {abstract}
         __
-        - parent : std::weak_ptr<HierarchalObject>
-        - children : std::vector<std::shared_ptr<HierarchalObject>>
+        - parent : std::weak_ptr<HierarchicalObject>
+        - children : std::vector<std::shared_ptr<HierarchicalObject>>
     }
+	
+	abstract class ActivatableHierarchicalObject {
+		+ activate(const std::string &) : std::shared_ptr<HierarchicalObject>
+		+ activateByIndex(uint32_t) : std::shared_ptr<HierarchicalObject>
+		+ getActivatedObject() : std::shared_ptr<HierarchicalObject>
+		+ getActivatedIndex() : uint32_t
+		..
+        # onAdd(const std::shared_ptr<HierarchicalObject> &) : bool {abstract}
+        # onRemove(const std::shared_ptr<HierarchicalObject> &) : bool {abstract}
+		..
+		- onAddWrapper(const std::shared_ptr<HierarchicalObject> &) : bool
+		- onRemoveWrapper(const std::shared_ptr<HierarchicalObject> &) : bool
+		__
+		- activatedObject : std::shared_ptr<HierarchicalObject>
+		- activatedIndex : uint32_t
+	}
+	
+	abstract class ActivatableHierarchicalObjectWrapper {
+		# onAddWrapper(const std::shared_ptr<HierarchicalObject> &) : bool
+		# onRemoveWrapper(const std::shared_ptr<HierarchicalObject> &) : bool
+	}
 }
 
 together {
     class Game {
         + run() : void
         + stop() : void
-        + isRunning() : bool
+        + isRunning() : bool  
         ..
         # onRender() : bool {abstract}
         # onLoop() : bool {abstract}
@@ -54,7 +75,6 @@ together {
         - interfaceContainer : InterfaceContainer
         - running : bool
         - timer : Timer
-        - currentScene : std::shared_ptr<Scene>
     }
 
     class Scene {
@@ -62,8 +82,8 @@ together {
         # onLoop() : bool {abstract}
         # onEvent(const Event &) : bool {abstract}
         ..
-        # onAdd(const std::shared_ptr<HierarchalObject> &) : bool
-        # onRemove(const std::shared_ptr<HierarchalObject> &) : bool
+        # onAdd(const std::shared_ptr<HierarchicalObject> &) : bool
+        # onRemove(const std::shared_ptr<HierarchicalObject> &) : bool
         ..
         # getAllElementsOnCollisionLayer(uint32_t) : std::vector<std::shared_ptr<Element>>
         ..
@@ -78,7 +98,7 @@ together {
         # onRender() : bool {abstract}
         # onLoop() : bool {abstract}
         # onEvent(const Event &) : bool {abstract}
-        ..
+		..
         # getRenderBox() : RelRect
         # getCollisionBox() : RelRect
         # getSiblingsOnCollisionLayer() : std::vector<std::shared_ptr<Element>>
@@ -91,7 +111,6 @@ together {
         # collisionBox : RelRect
         ..
         - collisionLayer : uint32_t
-        - currentAnimation : std::shared_ptr<Animation>
     }
 
     class Animation {
@@ -104,29 +123,36 @@ together {
         __
         - frameCounter : uint32_t
         - framesPerTexture : uint32_t
-        - currentTextureIndex : uint32_t
     }
-
-    abstract class Texture {
-	    + load(const std::shared_ptr<InterfaceContainer> &) : void {abstract}
-		+ unload() : void {abstract}
+	
+	class LazyTextureContainer {
+		+ load(const std::shared_ptr<InterfaceContainer> &) : void
+		+ unload() : void
 		+ isLoaded() : bool
-		..
-        # onRender() : void {abstract}
-        __
-        # size : RelRect
-        # position : Point
-        # angle : double
-        # flipHorizontally : bool
-        # flipVertically : bool
-		..
-		- loaded : bool
-    }
+		+ onRender() : void
+		__
+		- texture : std::shared_ptr<Texture>
+		- graphicsInterface : std::weak_ptr<GraphicsInterface>
+		- imageInterface : std::weak_ptr<ImageInterface>
+	}
+}
+
+abstract class Texture {
+	+ getType() : std::string {abstract}
+	..
+	# onRender() : void {abstract}
+	__
+	# size : RelRect
+	# position : Point
+	# angle : double
+	# flipHorizontally : bool
+	# flipVertically : bool
 }
 
 together {
     abstract class ImageTexture {
-	    + getType() : std::string {abstract}
+		+ getType() : std::string {abstract}
+		..
         # onRender() : void {abstract}
         __
         - clip : AbsRect
@@ -134,6 +160,7 @@ together {
 
     abstract class TextTexture {
 		+ getType() : std::string {abstract}
+		..
         # onRender() : void {abstract}
         __
         - fontName : std::string
@@ -142,24 +169,30 @@ together {
 }
 
 
-ImageTexture --|> Texture
-TextTexture --|> Texture
+Texture <|-- ImageTexture
+Texture <|-- TextTexture
+LazyTextureContainer --> Texture 
 
-HierarchalObject --|> NameableObject
-Game --|> HierarchalObject
-Scene --|> HierarchalObject
-Element "2" --|> HierarchalObject
-note right on link #beige
-    Once for <b>Animation</b>s
-    and once for <b>Element</b>s
+ActivatableHierarchicalObject --|> ActivatableHierarchicalObjectWrapper
+ActivatableHierarchicalObjectWrapper -|> HierarchicalObject
+HierarchicalObject --|> NameableObject
+Game --|> ActivatableHierarchicalObject
+Scene --|> HierarchicalObject
+Element --|> ActivatableHierarchicalObject
+note on link #beige
+    For <b>Animation</b>s
 end note
-Animation --|> HierarchalObject
+Element --|> HierarchicalObject
+note on link #beige
+    For <b>Element</b>s
+end note
+Animation --|> ActivatableHierarchicalObject
 Texture --|> NameableObject
 
 Game -> Scene
 Scene -> Element
 Element -> Element
 Element -> Animation
-Animation -> Texture
+Animation -> LazyTextureContainer
 
 @enduml
