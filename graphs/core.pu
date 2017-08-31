@@ -108,6 +108,10 @@ together {
     }
 
     abstract class Texture {
+	    + load(const std::shared_ptr<InterfaceContainer> &) : void {abstract}
+		+ unload() : void {abstract}
+		+ isLoaded() : bool
+		..
         # onRender() : void {abstract}
         __
         # size : RelRect
@@ -115,17 +119,21 @@ together {
         # angle : double
         # flipHorizontally : bool
         # flipVertically : bool
+		..
+		- loaded : bool
     }
 }
 
 together {
     abstract class ImageTexture {
+	    + getType() : std::string {abstract}
         # onRender() : void {abstract}
         __
         - clip : AbsRect
     }
 
     abstract class TextTexture {
+		+ getType() : std::string {abstract}
         # onRender() : void {abstract}
         __
         - fontName : std::string

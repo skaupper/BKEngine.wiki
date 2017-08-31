@@ -94,11 +94,13 @@ together {
     class ImageTextureBuilder {
         + createBuilder() : ImageTextureBuilder {static}
         ..
+		+ setImageInterface(const std::shared_ptr<ImageInterface> &) : ImageTextureBuilder &
         + setFilePath(const std::string &) : ImageTextureBuilder &
         + setClip(const AbsRect &) : ImageTextureBuilder &
         ..
         + build() : std::shared_ptr<Texture>
         __
+		- imageInterface : std::shared_ptr<ImageInterface>
         - filePath : std::string
         - clipRect : Rect
     }
@@ -106,6 +108,7 @@ together {
     class TextTextureBuilder {
         + createBuilder() : TextTextureBuilder {static}
         ..
+		+ setFontInterface(const std::shared_ptr<FontInterface> &) : TextTextureBuilder &
         + setText(const std::string &) : TextTextureBuilder &
         + setFontName(const std::string &) : TextTextureBuilder &
         + setFontSize(double) : TextTextureBuilder &
@@ -113,6 +116,7 @@ together {
         ..
         + build() : std::shared_ptr<Texture>
         __
+		- fontInterface : std::shared_ptr<FontInterface>
         - text : std::string
         - fontName : std::string
         - fontSize : double
