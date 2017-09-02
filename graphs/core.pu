@@ -1,5 +1,7 @@
 @startuml
 
+title <b>Each class prefixed with 'Internal' gets a derived class which hides CRTP methods from the user.</b>
+
 together {
     abstract class NameableObject {
         + getName() : std::string
@@ -27,38 +29,45 @@ together {
         ..
         # onAdd(const std::shared_ptr<HierarchicalObject> &) : bool {abstract}
         # onRemove(const std::shared_ptr<HierarchicalObject> &) : bool {abstract}
+        ..
+        # onAddCRTP<T>(const std::shared_ptr<HierarchicalObject> &) : bool
+        # onRemoveCRTP<T>(const std::shared_ptr<HierarchicalObject> &) : bool
         __
         - parent : std::weak_ptr<HierarchicalObject>
         - children : std::vector<std::shared_ptr<HierarchicalObject>>
     }
-	
-	abstract class ActivatableHierarchicalObject {
-		+ activate(const std::string &) : std::shared_ptr<HierarchicalObject>
-		+ activateByIndex(uint32_t) : std::shared_ptr<HierarchicalObject>
-		+ getActivatedObject() : std::shared_ptr<HierarchicalObject>
-		+ getActivatedIndex() : uint32_t
-		..
-        # onAdd(const std::shared_ptr<HierarchicalObject> &) : bool {abstract}
-        # onRemove(const std::shared_ptr<HierarchicalObject> &) : bool {abstract}
-		..
-		- onAddWrapper(const std::shared_ptr<HierarchicalObject> &) : bool
-		- onRemoveWrapper(const std::shared_ptr<HierarchicalObject> &) : bool
-		__
-		- activatedObject : std::shared_ptr<HierarchicalObject>
-		- activatedIndex : uint32_t
-	}
-	
-	abstract class ActivatableHierarchicalObjectWrapper {
-		# onAddWrapper(const std::shared_ptr<HierarchicalObject> &) : bool
-		# onRemoveWrapper(const std::shared_ptr<HierarchicalObject> &) : bool
-	}
+
+    abstract class ActivatorObject {
+        + activate(const std::string &) : std::shared_ptr<HierarchicalObject>
+        + activateByIndex(uint32_t) : std::shared_ptr<HierarchicalObject>
+        + getActivatedObject() : std::shared_ptr<HierarchicalObject>
+        + getActivatedIndex() : uint32_t
+        ..
+        # onActivate(const std::shared_ptr<HierarchicalObject> &) : bool {abstract}
+        ..
+        # onAddCRTP(const std::shared_ptr<HierarchicalObject> &) : bool
+        # onRemoveCRTP(const std::shared_ptr<HierarchicalObject> &) : bool
+        ..
+        # onActivateCRTP<T>(const std::shared_ptr<HierarchicalObject> &) : bool
+        __
+        - activatedObject : std::shared_ptr<HierarchicalObject>
+        - activatedIndex : uint32_t
+    }
+
+    abstract class ActivatableObject {
+        # onActivate() : void {abstract}
+        # onDeactivate() : void {abstract}
+        ..
+        # onActivateCRTP<T>() : void
+        # onDeactivateCRTP<T>() : void
+    }
 }
 
 together {
-    class Game {
+    class InternalGame {
         + run() : void
         + stop() : void
-        + isRunning() : bool  
+        + isRunning() : bool
         ..
         # onRender() : bool {abstract}
         # onLoop() : bool {abstract}
@@ -67,6 +76,10 @@ together {
         # setIconFile(const std::string &) : void
         # setWindowSize(Size) : void
         # setWindowTitle(const std::string &) : void
+        ..
+        # onAddCRTP(const std::shared_ptr<HierarchicalObject> &) : bool
+        # onRemoveCRTP(const std::shared_ptr<HierarchicalObject> &) : bool
+        # onActivateCRTP(const std::shared_ptr<HierarchicalObject> &) : bool
         ..
         - _onRender() : void
         - _onLoop() : void
@@ -77,90 +90,103 @@ together {
         - timer : Timer
     }
 
-    class Scene {
-        # onRender() : bool {abstract}
-        # onLoop() : bool {abstract}
-        # onEvent(const Event &) : bool {abstract}
-        ..
-        # onAdd(const std::shared_ptr<HierarchicalObject> &) : bool
-        # onRemove(const std::shared_ptr<HierarchicalObject> &) : bool
-        ..
-        # getAllElementsOnCollisionLayer(uint32_t) : std::vector<std::shared_ptr<Element>>
-        ..
-        - _onRender() : void
-        - _onLoop() : void
-        - _onEvent(const Event &) : void
-        __
-        - collisionLayers : std::map<uint32_t, std::vector<std::shared_ptr<Element>>>
+    together {
+        class InternalScene {
+            # onRender() : bool {abstract}
+            # onLoop() : bool {abstract}
+            # onEvent(const Event &) : bool {abstract}
+            ..
+            # getAllElementsOnCollisionLayer(uint32_t) : std::vector<std::shared_ptr<Element>>
+            ..
+            # onAddCRTP(const std::shared_ptr<HierarchicalObject> &) : bool
+            # onRemoveCRTP(const std::shared_ptr<HierarchicalObject> &) : bool
+            # onActivateCRTP() : void
+            # onDeactivateCRTP() : void
+            ..
+            - _onRender() : void
+            - _onLoop() : void
+            - _onEvent(const Event &) : void
+            __
+            - collisionLayers : std::map<uint32_t, std::vector<std::shared_ptr<Element>>>
+        }
+
+        class InternalElement {
+            # onRender() : bool {abstract}
+            # onLoop() : bool {abstract}
+            # onEvent(const Event &) : bool {abstract}
+            ..
+            # getRenderBox() : RelRect
+            # getCollisionBox() : RelRect
+            # getSiblingsOnCollisionLayer() : std::vector<std::shared_ptr<Element>>
+            ..
+            # onAddCRTP(const std::shared_ptr<HierarchicalObject> &) : bool
+            # onRemoveCRTP(const std::shared_ptr<HierarchicalObject> &) : bool
+            # onActivateCRTP(const std::shared_ptr<HierarchicalObject> &) : bool
+            ..
+            - _onRender() : void
+            - _onLoop() : void
+            - _onEvent(const Event &) : void
+            __
+            # renderBox : RelRect
+            # collisionBox : RelRect
+            ..
+            - collisionLayer : uint32_t
+        }
     }
 
-    class Element {
-        # onRender() : bool {abstract}
-        # onLoop() : bool {abstract}
-        # onEvent(const Event &) : bool {abstract}
-		..
-        # getRenderBox() : RelRect
-        # getCollisionBox() : RelRect
-        # getSiblingsOnCollisionLayer() : std::vector<std::shared_ptr<Element>>
-        ..
-        - _onRender() : void
-        - _onLoop() : void
-        - _onEvent(const Event &) : void
-        __
-        # renderBox : RelRect
-        # collisionBox : RelRect
-        ..
-        - collisionLayer : uint32_t
-    }
-
-    class Animation {
+    class InternalAnimation {
         # onRender() : bool {abstract}
         ..
         # getFramesPerTexture() : uint32_t
         # setFramesPerTexture(uint32_t) : void
+        ..
+        # onAddCRTP(const std::shared_ptr<HierarchicalObject> &) : bool
+        # onRemoveCRTP(const std::shared_ptr<HierarchicalObject> &) : bool
+        # onActivateCRTP() : void
+        # onDeactivateCRTP() : void
         ..
         - _onRender() : void
         __
         - frameCounter : uint32_t
         - framesPerTexture : uint32_t
     }
-	
-	class LazyTextureContainer {
-		+ load(const std::shared_ptr<InterfaceContainer> &) : void
-		+ unload() : void
-		+ isLoaded() : bool
-		+ onRender() : void
-		__
-		- texture : std::shared_ptr<Texture>
-		- graphicsInterface : std::weak_ptr<GraphicsInterface>
-		- imageInterface : std::weak_ptr<ImageInterface>
-	}
+
+    class LazyTextureContainer {
+        + load(const std::shared_ptr<InterfaceContainer> &) : void
+        + unload() : void
+        + isLoaded() : bool
+        + onRender() : void
+        __
+        - texture : std::shared_ptr<Texture>
+        - graphicsInterface : std::weak_ptr<GraphicsInterface>
+        - imageInterface : std::weak_ptr<ImageInterface>
+    }
 }
 
 abstract class Texture {
-	+ getType() : std::string {abstract}
-	..
-	# onRender() : void {abstract}
-	__
-	# size : RelRect
-	# position : Point
-	# angle : double
-	# flipHorizontally : bool
-	# flipVertically : bool
+    + getType() : std::string {abstract}
+    ..
+    # onRender() : void {abstract}
+    __
+    # size : RelRect
+    # position : Point
+    # angle : double
+    # flipHorizontally : bool
+    # flipVertically : bool
 }
 
 together {
     abstract class ImageTexture {
-		+ getType() : std::string {abstract}
-		..
+        + getType() : std::string {abstract}
+        ..
         # onRender() : void {abstract}
         __
         - clip : AbsRect
     }
 
     abstract class TextTexture {
-		+ getType() : std::string {abstract}
-		..
+        + getType() : std::string {abstract}
+        ..
         # onRender() : void {abstract}
         __
         - fontName : std::string
@@ -171,28 +197,30 @@ together {
 
 Texture <|-- ImageTexture
 Texture <|-- TextTexture
-LazyTextureContainer --> Texture 
+LazyTextureContainer --> Texture
 
-ActivatableHierarchicalObject --|> ActivatableHierarchicalObjectWrapper
-ActivatableHierarchicalObjectWrapper -|> HierarchicalObject
-HierarchicalObject --|> NameableObject
-Game --|> ActivatableHierarchicalObject
-Scene --|> HierarchicalObject
-Element --|> ActivatableHierarchicalObject
+ActivatorObject -|> HierarchicalObject
+HierarchicalObject -|> NameableObject
+InternalGame --|> ActivatorObject
+InternalScene --|> HierarchicalObject
+InternalElement --|> ActivatorObject
 note on link #beige
     For <b>Animation</b>s
 end note
-Element --|> HierarchicalObject
+InternalElement --|> HierarchicalObject
 note on link #beige
     For <b>Element</b>s
 end note
-Animation --|> ActivatableHierarchicalObject
+InternalAnimation --|> ActivatorObject
 Texture --|> NameableObject
 
-Game -> Scene
-Scene -> Element
-Element -> Element
-Element -> Animation
-Animation -> LazyTextureContainer
+InternalScene --|> ActivatableObject
+InternalAnimation --|> ActivatableObject
+
+InternalGame -> InternalScene
+InternalScene -> InternalElement
+InternalElement -> InternalElement
+InternalElement -> InternalAnimation
+InternalAnimation -> LazyTextureContainer
 
 @enduml
