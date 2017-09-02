@@ -1,5 +1,7 @@
 @startuml
 
+title <b>All builders get implemented using polymorphic chaining (CRTP)!</b>
+
 abstract class NameableObjectBuilder {
     + createBuilder() : NameableObjectBuilder {static}
     ..
@@ -80,7 +82,7 @@ together {
         + setRotation(double) : TextureBuilder &
         + setFlip(bool horizontal, bool vertical) : TextureBuilder &
         ..
-        + build() : std::shared_ptr<Texture>
+        + build() : std::shared_ptr<LazyTextureContainer>
         __
         - position : Point
         - textureSize : Rect
@@ -94,13 +96,13 @@ together {
     class ImageTextureBuilder {
         + createBuilder() : ImageTextureBuilder {static}
         ..
-		+ setImageInterface(const std::shared_ptr<ImageInterface> &) : ImageTextureBuilder &
+        + setImageInterface(const std::shared_ptr<ImageInterface> &) : ImageTextureBuilder &
         + setFilePath(const std::string &) : ImageTextureBuilder &
         + setClip(const AbsRect &) : ImageTextureBuilder &
         ..
-        + build() : std::shared_ptr<Texture>
+        + build() : std::shared_ptr<LazyTextureContainer>
         __
-		- imageInterface : std::shared_ptr<ImageInterface>
+        - imageInterface : std::shared_ptr<ImageInterface>
         - filePath : std::string
         - clipRect : Rect
     }
@@ -108,15 +110,15 @@ together {
     class TextTextureBuilder {
         + createBuilder() : TextTextureBuilder {static}
         ..
-		+ setFontInterface(const std::shared_ptr<FontInterface> &) : TextTextureBuilder &
+        + setFontInterface(const std::shared_ptr<FontInterface> &) : TextTextureBuilder &
         + setText(const std::string &) : TextTextureBuilder &
         + setFontName(const std::string &) : TextTextureBuilder &
         + setFontSize(double) : TextTextureBuilder &
         + setTextQuality(TextQuality) : TextTextureBuilder &
         ..
-        + build() : std::shared_ptr<Texture>
+        + build() : std::shared_ptr<LazyTextureContainer>
         __
-		- fontInterface : std::shared_ptr<FontInterface>
+        - fontInterface : std::shared_ptr<FontInterface>
         - text : std::string
         - fontName : std::string
         - fontSize : double
