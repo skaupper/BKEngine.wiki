@@ -1,0 +1,54 @@
+@startuml
+
+abstract class GraphicsInterface {
+    + initWindow(Size, const std::string &) : bool {abstract}
+    ..
+    + setWindowSize(Size) : void {abstract}
+    + getWindowSize() : Size {abstract}
+    + setWindowTitle(const std::string &) : void {abstract}
+    + getWindowTitle() : std::string {abstract}
+    ..
+    + setIcon(const std::string &) : bool {abstract}
+    ..
+    + setBackgroundColor(Color) : void {abstract}
+    + draw(const std::shared_ptr<Texture> &) : void {abstract}
+    + clear() : void {abstract}
+    ..
+    + delay(uint32_t) : void {abstract}
+    + getLastError() : std::string {abstract}
+}
+
+abstract class ImageInterface {
+    + renderImageFileToTexture(const std::string &, const AbsRect &) : std::shared_ptr<ImageTexture> {abstract} {abstract}
+}
+
+abstract class FontInterface {
+    + registerFont(const std::string &, const std::string &, double) : void {abstract}
+    + renderTextToTexture(const std::string &, const std::string &, double, TextQuality) : std::shared_ptr<TextTexture> {abstract}
+}
+
+abstract class EventInterface {
+    + ready() : bool {abstract}
+    + poll() : std::shared_ptr<Event> {abstract}
+}
+
+abstract class SettingsInterface {
+    + loadFromFile(const std::string &) : void {abstract}
+    + saveToFile(const std::string &) : void {abstract}
+    ..
+    + create(const std::string &, const std::string &) : void {abstract}
+    + change(const std::string &, const std::string &) : void {abstract}
+    + remove(const std::string &) : std::string {abstract}
+    ..
+    + hasValue(const std::string &) : bool {abstract}
+    + get(const std::string &) : std::string {abstract}
+    + count() : uint32_t {abstract}
+}
+
+
+GraphicsInterface -[hidden]--> ImageInterface
+ImageInterface -[hidden]--> FontInterface
+FontInterface -[hidden]--> EventInterface
+EventInterface -[hidden]--> SettingsInterface
+
+@enduml
